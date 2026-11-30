@@ -31,12 +31,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const LANG_STORAGE_KEY = 'hd_preferred_lang_v2';
+
   // Change Language Function
   function setLanguage(lang) {
-    if (!translations[lang]) lang = 'pt';
+    if (!translations[lang]) lang = 'en';
 
     // Store in localStorage
-    localStorage.setItem('hd_preferred_lang', lang);
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
 
     // Update Text Contents with data-i18n
     document.querySelectorAll('[data-i18n]').forEach((el) => {
@@ -66,12 +68,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Update Lang Button Label
     if (langCurrentLabel) {
       const labels = {
+        en: 'EN',
+        ja: '日本語',
         pt: 'PT-BR',
-        en: 'EN-US',
-        es: 'ES',
-        ja: '日本語'
+        es: 'ES'
       };
-      langCurrentLabel.textContent = labels[lang] || 'PT-BR';
+      langCurrentLabel.textContent = labels[lang] || 'EN';
     }
 
     // Update active class on dropdown
@@ -97,8 +99,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Initialize Language from LocalStorage or Browser Language
-  const savedLang = localStorage.getItem('hd_preferred_lang') || 'pt';
+  // Initialize Language (defaults to English as universal language)
+  const savedLang = localStorage.getItem(LANG_STORAGE_KEY) || 'en';
   setLanguage(savedLang);
 
   // ==========================================
@@ -290,13 +292,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const service = formElement.querySelector('[name="service"]').value;
     const message = formElement.querySelector('[name="message"]').value.trim();
 
+    const currentLang = localStorage.getItem(LANG_STORAGE_KEY) || 'en';
+
     if (!name || !email || !phone) {
-      alert('Por favor, preencha todos os campos obrigatórios.');
+      alert(translations[currentLang]?.formValidationError || 'Please fill in all required fields.');
       return;
     }
 
-    const currentLang = localStorage.getItem('hd_preferred_lang') || 'pt';
-    const successMsg = translations[currentLang]?.modalSuccessMsg || 'Mensagem enviada com sucesso!';
+    const successMsg = translations[currentLang]?.modalSuccessMsg || 'Request sent successfully!';
 
     // Show visual feedback
     showToast(successMsg);
@@ -322,17 +325,17 @@ document.addEventListener('DOMContentLoaded', () => {
   whatsappBtns.forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
-      const currentLang = localStorage.getItem('hd_preferred_lang') || 'pt';
-      
+      const currentLang = localStorage.getItem(LANG_STORAGE_KEY) || 'en';
+
       const greetings = {
+        en: "Hello, Hasegawa Denki! I would like to request a quote for electrical services.",
+        ja: "株式会社長谷川電気様、電気設備工事・保守点検のお見積りをお願いしたくご連絡いたしました。",
         pt: "Olá, Hasegawa Denki! Gostaria de solicitar um orçamento para serviços elétricos.",
-        en: "Hello, Hasegawa Denki! I would like to request an electrical engineering quote.",
-        es: "¡Hola, Hasegawa Denki! Me gustaría solicitar un presupuesto para servicios eléctricos.",
-        ja: "長谷川電気様、電気設備工事・点検のお見積りをお願いしたくご連絡いたしました。"
+        es: "¡Hola, Hasegawa Denki! Me gustaría solicitar un presupuesto para servicios eléctricos."
       };
 
       const phone = "819063821725";
-      const message = encodeURIComponent(greetings[currentLang] || greetings.pt);
+      const message = encodeURIComponent(greetings[currentLang] || greetings.en);
       window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
     });
   });
